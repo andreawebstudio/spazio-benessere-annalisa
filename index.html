@@ -152,11 +152,19 @@
   .service-body h3{font-size:2rem;margin-bottom:.3rem}
   .service-body .sub{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:1.25rem;margin-bottom:1rem}
   .service-body p{color:var(--muted);font-size:.98rem;margin-bottom:1.4rem}
-  .service-list{list-style:none;display:grid;gap:.55rem;margin-bottom:2rem}
+  .more-panel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .5s ease, opacity .5s ease}
+  .more-panel > div{overflow:hidden}
+  .more-panel.open{grid-template-rows:1fr;opacity:1}
+  .service-list{list-style:none;display:grid;gap:.55rem;padding-bottom:1.8rem}
   .service-list li{display:flex;gap:.7rem;align-items:baseline;font-size:.97rem}
   .service-list li::before{content:"";width:7px;height:7px;transform:rotate(45deg) translateY(-2px);background:var(--gold);flex:none}
-  .service-link{margin-top:auto;align-self:flex-start;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brown);border-bottom:1px solid var(--gold);padding-bottom:.2rem;transition:gap .3s, color .3s;display:inline-flex;gap:.5rem}
-  .service-link:hover{gap:.9rem;color:var(--brown-dark)}
+  .more-btn{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:.8rem;background:var(--white);border:1px solid var(--sand);border-radius:999px;padding:.75rem 1.1rem .75rem 1.5rem;font-family:var(--sans);font-size:.82rem;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--brown);cursor:pointer;transition:background .3s, color .3s, border-color .3s}
+  .more-btn:hover{background:var(--brown);color:var(--cream);border-color:var(--brown)}
+  .more-icon{width:22px;height:22px;border-radius:50%;border:1px solid currentColor;position:relative;transition:transform .4s}
+  .more-icon::before,.more-icon::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:1.3px;background:currentColor;transform:translate(-50%,-50%)}
+  .more-icon::after{transform:translate(-50%,-50%) rotate(90deg)}
+  .more-btn[aria-expanded="true"] .more-icon{transform:rotate(45deg)}
+  @media (prefers-reduced-motion:reduce){.more-panel,.more-icon{transition:none}}
 
   /* ================= COME FUNZIONA ================= */
   .timeline{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;padding-top:10px}
@@ -451,13 +459,15 @@
           <h3>Trattamenti Viso</h3>
           <p class="sub">Luminosità, distensione e cura della pelle</p>
           <p>Il viso racconta stanchezza e tensioni prima di ogni altra parte del corpo. Attraverso massaggi estetici e manualità delicate restituisco alla pelle tono e luminosità, distendendo i tratti e regalandoti un profondo senso di rilassamento.</p>
+          <div class="more-panel"><div>
           <ul class="service-list">
             <li>Massaggio viso distensivo e rilassante</li>
             <li>Massaggio estetico tonificante</li>
             <li>Trattamento drenante per un viso più fresco e disteso</li>
             <li>Rituale viso di bellezza e benessere</li>
           </ul>
-          <a href="#contatti" class="service-link">Richiedi informazioni <span aria-hidden="true">→</span></a>
+          </div></div>
+          <button type="button" class="more-btn" aria-expanded="false"><span class="more-label">Scopri di più</span><span class="more-icon" aria-hidden="true"></span></button>
         </div>
       </article>
       <article class="service reveal">
@@ -469,13 +479,15 @@
           <h3>Trattamenti Corpo</h3>
           <p class="sub">Relax, leggerezza e benessere muscolare</p>
           <p>Dal massaggio olistico che riequilibra corpo e mente ai trattamenti tecnici che sciolgono contratture e affaticamento, fino ai massaggi drenanti ed estetici: ogni trattamento è pensato per farti sentire più leggera, sciolta e rigenerata.</p>
+          <div class="more-panel"><div>
           <ul class="service-list">
             <li>Massaggi olistici e rilassanti</li>
             <li>Trattamenti muscolari e decontratturanti</li>
             <li>Massaggi sportivi pre e post attività</li>
             <li>Massaggi drenanti ed estetici corpo</li>
           </ul>
-          <a href="#contatti" class="service-link">Richiedi informazioni <span aria-hidden="true">→</span></a>
+          </div></div>
+          <button type="button" class="more-btn" aria-expanded="false"><span class="more-label">Scopri di più</span><span class="more-icon" aria-hidden="true"></span></button>
         </div>
       </article>
     </div>
@@ -686,6 +698,23 @@
     window.addEventListener('scroll', updateTimeline, {passive:true});
     window.addEventListener('resize', updateTimeline);
   }
+
+  // Servizi: "Scopri di più" mostra/nasconde l'elenco dei trattamenti
+  document.querySelectorAll('.more-btn').forEach((btn, i) => {
+    const panel = btn.previousElementSibling;
+    panel.id = 'servizi-elenco-' + (i + 1);
+    btn.setAttribute('aria-controls', panel.id);
+    panel.setAttribute('aria-hidden', 'true');
+    panel.inert = true;
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', open);
+      panel.classList.toggle('open', open);
+      panel.setAttribute('aria-hidden', !open);
+      panel.inert = !open;
+      btn.querySelector('.more-label').textContent = open ? 'Mostra meno' : 'Scopri di più';
+    });
+  });
 
   // Form: apre WhatsApp con il messaggio già compilato
   const form = document.getElementById('contact-form');
